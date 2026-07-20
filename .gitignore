@@ -1,0 +1,39 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.vs/
+.vscode/
+*.DotSettings.user
+
+# Node
+node_modules/
+dist/
+build/
+
+# IDE
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+Logs/
+*.log
+
+# Uploads
+Uploads/
+
+# Environment
+.env.local
+.env.production
+docker/.env
+
+# Misc
+*.tmp
+*.bak

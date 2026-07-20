@@ -1,0 +1,35 @@
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
+WORKDIR /app
+EXPOSE 5000
+
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+
+# Copy solution and project files for restore
+COPY backend/EmployeeManagement.sln .
+COPY backend/src/EmployeeManagement.Domain/EmployeeManagement.Domain.csproj src/EmployeeManagement.Domain/
+COPY backend/src/EmployeeManagement.Application/EmployeeManagement.Application.csproj src/EmployeeManagement.Application/
+COPY backend/src/EmployeeManagement.Infrastructure/EmployeeManagement.Infrastructure.csproj src/EmployeeManagement.Infrastructure/
+COPY backend/src/EmployeeManagement.API/EmployeeManagement.API.csproj src/EmployeeManagement.API/
+COPY backend/tests/EmployeeManagement.UnitTests/EmployeeManagement.UnitTests.csproj tests/EmployeeManagement.UnitTests/
+
+RUN dotnet restore
+
+# Copy all source code and build
+COPY backend/src/ src/
+COPY backend/tests/ tests/
+
+WORKDIR /src/src/EmployeeManagement.API
+RUN dotnet publish -c Release -o /app/publish
+
+FROM base AS final
+WORKDIR /app
+COPY --from=build /app/publish .
+
+# Create uploads directory
+RUN mkdir -p /app/Uploads
+
+ENV ASPNETCORE_URLS=http://+:5000
+ENV ASPNETCORE_ENVIRONMENT=Production
+
+ENTRYPOINT ["dotnet", "EmployeeManagement.API.dll"]
